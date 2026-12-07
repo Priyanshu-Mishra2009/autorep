@@ -1,0 +1,32 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  compile:
+    name: Compile C programs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show compiler version
+        run: gcc --version | head -1
+
+      - name: Compile every program in src/
+        run: |
+          set -eu
+          shopt -s nullglob
+          files=(src/*.c)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No C sources found in src/"
+            exit 0
+          fi
+          for f in "${files[@]}"; do
+            echo "::group::$f"
+            gcc -std=c11 -Wall -Wextra -pedantic -O2 "$f" -o /tmp/prog -lm
+            echo "OK: $f"
+            echo "::endgroup::"
+          done
